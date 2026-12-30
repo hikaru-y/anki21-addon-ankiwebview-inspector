@@ -16,3 +16,10 @@ known_first_party = ["anki", "aqt"]
 python_version = "3.13"
 disallow_untyped_defs = true
 files = ["src"]
+
+[dependency-groups]
+dev = [
+    "aqt[qt]>=26.11",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
+]
