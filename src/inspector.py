@@ -9,7 +9,7 @@ from .widgets import InspectorDock, InspectorSplitter
 
 class BaseInspector(qt.QWidget):
     inspected_page: webview.AnkiWebPage
-    label = qt.QLabel
+    label: qt.QLabel
 
     def __init__(self, parent: qt.QWidget) -> None:
         super().__init__(parent)
@@ -34,10 +34,10 @@ class BaseInspector(qt.QWidget):
         self.inspected_page = inspected_page
         # web channel
         channel = self.inspected_page.webChannel()
-        self.webview.page().setWebChannel(channel)
-
         self.webview.loadFinished.connect(self.on_load_finished)
-        self.webview.page().setInspectedPage(self.inspected_page)
+        if page := self.webview.page():
+            page.setWebChannel(channel)
+            page.setInspectedPage(self.inspected_page)
 
     @qt.pyqtSlot(bool)
     def on_load_finished(self, ok: bool) -> None:
@@ -48,11 +48,20 @@ class BaseInspector(qt.QWidget):
     def _on_load_finished(self) -> None:
         pass
 
+    @qt.pyqtSlot()
+    def on_close_button_clicked(self) -> None:
+        raise NotImplementedError
+
+    @qt.pyqtSlot()
+    def on_position_button_clicked(self) -> None:
+        raise NotImplementedError
+
     @qt.pyqtSlot(int)
     def on_zoom_spinbox_value_changed(self, value: int) -> None:
         self.webview.setZoomFactor(value / 100)
         # https://stackoverflow.com/questions/12892129/how-to-prevent-qspinbox-from-automatically-highlighting-contents
-        self.zoom_spinbox.lineEdit().deselect()
+        if line_edit := self.zoom_spinbox.lineEdit():
+            line_edit.deselect()
 
     def create_topbar(self) -> qt.QHBoxLayout:
         hbox = qt.QHBoxLayout()
@@ -70,7 +79,8 @@ class BaseInspector(qt.QWidget):
         self.zoom_spinbox.setToolTip("Zoom level")
         self.zoom_spinbox.setSuffix(" %")
         self.zoom_spinbox.valueChanged.connect(
-            self.on_zoom_spinbox_value_changed, qt.Qt.ConnectionType.QueuedConnection
+            self.on_zoom_spinbox_value_changed,
+            type=qt.Qt.ConnectionType.QueuedConnection,  # type: ignore[call-arg]
         )
         hbox.addWidget(self.zoom_spinbox)
 
@@ -181,5 +191,7 @@ class SubWindowInspector(BaseInspector):
     @qt.pyqtSlot()
     def on_close_button_clicked(self) -> None:
         self.close()
-        self.window_widget.layout().insertWidget(self.original_pos, self.target_widget)
+        layout = self.window_widget.layout()
+        assert isinstance(layout, qt.QBoxLayout)
+        layout.insertWidget(self.original_pos, self.target_widget)
         self.splitter.close()

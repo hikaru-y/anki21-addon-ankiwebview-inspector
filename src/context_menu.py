@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from aqt import gui_hooks, mw, qt, webview
-from aqt.editor import EditorWebView
+from aqt.editor import EditorWebView, NewEditorWebView
 from aqt.webview import AnkiWebView
 
 from . import consts
@@ -15,9 +15,9 @@ def inspect_main_window(inspected_page: webview.AnkiWebPage) -> None:
         inspected_page.triggerAction(qt.QWebEnginePage.WebAction.InspectElement)
     else:
         inspector: MainWindowInspector
-        dock: InspectorDock | None
-        if dock := mw.findChild(InspectorDock):
-            inspector = dock.widget()
+        dock = mw.findChild(InspectorDock)
+        if dock and isinstance(existing := dock.widget(), MainWindowInspector):
+            inspector = existing
             inspector.inspected_page_changed = True
         else:
             inspector = MainWindowInspector()
@@ -38,12 +38,15 @@ def inspect_sub_window(
         )
         inspector = SubWindowInspector(window_widget, target_widget, insert_pos)
         inspector.set_page(inspected_page)
-        layout: qt.QBoxLayout = window_widget.layout()
+        layout = window_widget.layout()
+        assert isinstance(layout, qt.QBoxLayout)
         layout.insertWidget(insert_pos, inspector.splitter, 1)
 
 
 def on_webview_will_show_context_menu(webview: AnkiWebView, menu: qt.QMenu) -> None:
     window = webview.window()
+    if not window:
+        return
     if window_info := next(
         (i for i in windows if type(window) is i.get_widget()), None
     ):
@@ -68,7 +71,7 @@ def on_webview_will_show_context_menu(webview: AnkiWebView, menu: qt.QMenu) -> N
 
 
 def on_editor_will_show_context_menu(
-    editor_webview: EditorWebView, menu: qt.QMenu
+    editor_webview: EditorWebView | NewEditorWebView, menu: qt.QMenu
 ) -> None:
     menu.addAction(
         consts.CONTEXT_MENU_ITEM_LABEL,

@@ -17,7 +17,7 @@ class WindowInfo:
     insert_pos: int = 0
     main_window: bool = False
 
-    def get_widget(self) -> qt.Qwidget | None:
+    def get_widget(self) -> qt.QWidget | None:
         try:
             return attrgetter(self.dotted_attr)(aqt)
         except Exception as e:
@@ -36,6 +36,7 @@ windows = (
     WindowInfo(dotted_attr="fields.FieldDialog"),
     WindowInfo(dotted_attr="stats.NewDeckStats"),
     WindowInfo(
-        dotted_attr="addons.ConfigEditor", target=lambda window: window.form.splitter
+        dotted_attr="addons.ConfigEditor",
+        target=lambda window: getattr(window, "form").splitter,
     ),
 )
