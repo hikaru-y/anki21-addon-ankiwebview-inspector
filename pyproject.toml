@@ -9,3 +9,4 @@ known_first_party = ["anki", "aqt"]
 [tool.mypy]
 python_version = "3.13"
 disallow_untyped_defs = true
+files = ["src"]
