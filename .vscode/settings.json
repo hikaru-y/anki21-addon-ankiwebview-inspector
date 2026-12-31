@@ -24,6 +24,11 @@
     ],
     "python.linting.flake8Enabled": true,
     "python.linting.mypyEnabled": true,
+    "mypy-type-checker.importStrategy": "fromEnvironment",
+    "mypy-type-checker.interpreter": [
+        "${workspaceFolder}/.venv/Scripts/python.exe"
+    ],
+    "mypy-type-checker.reportingScope": "custom",
     "search.exclude": {
         ".vscode/": true
     },
