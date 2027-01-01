@@ -1,29 +1,20 @@
 {
     "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.codeActionsOnSave": {
-            "source.organizeImports": true
+            "source.organizeImports.ruff": "explicit"
         }
     },
     "files.eol": "\n",
     "files.exclude": {
         "**/__pycache__/": true,
         "**/.git": true,
-        "**/.mypy_cache/": true
+        "**/.mypy_cache/": true,
+        "**/.ruff_cache/": true
     },
     "files.insertFinalNewline": true,
     "git.ignoreLimitWarning": true,
     "git.untrackedChanges": "hidden",
-    "python.analysis.extraPaths": [
-        "C:/anki/qt/",
-        "C:/anki/pylib"
-    ],
-    "python.formatting.provider": "black",
-    "python.linting.enabled": true,
-    "python.linting.flake8Args": [
-        "--config=.flake8"
-    ],
-    "python.linting.flake8Enabled": true,
-    "python.linting.mypyEnabled": true,
     "mypy-type-checker.importStrategy": "fromEnvironment",
     "mypy-type-checker.interpreter": [
         "${workspaceFolder}/.venv/Scripts/python.exe"

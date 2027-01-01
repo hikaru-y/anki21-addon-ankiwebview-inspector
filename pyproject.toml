@@ -1,12 +1,22 @@
-[tool.black]
-line-length = 88
+[project]
+name = "ankiwebview-inspector"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = []
 
-[tool.isort]
-# https://black.readthedocs.io/en/stable/the_black_code_style/current_style.html#how-black-wraps-lines
-profile = "black"
-known_first_party = ["anki", "aqt"]
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E203"]
 
 [tool.mypy]
 python_version = "3.13"
 disallow_untyped_defs = true
 files = ["src"]
+
+[dependency-groups]
+dev = ["aqt[qt]>=26.11", "mypy>=2.5.0", "ruff>=0.17.8"]
