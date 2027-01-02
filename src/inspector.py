@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import ClassVar
+
 from aqt import gui_hooks, mw, qt, webview
 
 from .logger import log_widget_destroyed, logger
@@ -8,6 +10,7 @@ from .widgets import InspectorDock, InspectorSplitter
 
 
 class BaseInspector(qt.QWidget):
+    _inspector_profile: ClassVar[qt.QWebEngineProfile | None] = None
     inspected_page: webview.AnkiWebPage
     label: qt.QLabel
 
@@ -16,10 +19,23 @@ class BaseInspector(qt.QWidget):
         self.setAttribute(qt.Qt.WidgetAttribute.WA_DeleteOnClose)
         log_widget_destroyed(self)
         self.webview = qt.QWebEngineView(self)
-        profile = qt.QWebEngineProfile("inspector", self)
-        self.webview.setPage(qt.QWebEnginePage(profile, self.webview))
+        self.webview.setPage(
+            qt.QWebEnginePage(BaseInspector._get_inspector_profile(), self.webview)
+        )
         log_widget_destroyed(self.webview)
         self.setup_layout()
+
+    @classmethod
+    def _get_inspector_profile(cls) -> qt.QWebEngineProfile:
+        # A disk-based profile's storage name must be unique for the app's
+        # lifetime: creating a second profile with the same name/path
+        # locks Chromium storage and the second DevTools frontend never
+        # loads. Share a single profile between all inspectors instead.
+        # Parenting it to mw ensures it is destroyed (and flushed to
+        # disk) before app exit.
+        if BaseInspector._inspector_profile is None:
+            BaseInspector._inspector_profile = qt.QWebEngineProfile("inspector", mw)
+        return BaseInspector._inspector_profile
 
     def setup_layout(self) -> None:
         vbox = qt.QVBoxLayout()
